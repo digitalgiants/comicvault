@@ -1,0 +1,32 @@
+{
+	auto_https off
+	admin off
+}
+
+:3000 {
+	encode zstd gzip
+
+	# The API lives on the backend; the /api prefix is stripped, as the Vite dev proxy used to do.
+	handle_path /api/* {
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		root * /srv
+		# Single-page app: unknown paths get index.html so client-side routes work on refresh.
+		try_files {path} /index.html
+		file_server
+	}
+
+	@hashed path /assets/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	@page not path /assets/*
+	header @page Cache-Control "no-cache"
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}

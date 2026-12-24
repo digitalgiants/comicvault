@@ -4,23 +4,28 @@ networks:
 
 services:
   frontend:
+    # Production build served by Caddy (see vault/frontend/Dockerfile). The Vite dev server used to run
+    # here and was exploited from the internet; it must not face the network.
     build:
       context: ./vault/frontend
       dockerfile: Dockerfile
+      args:
+        VITE_API_URL: /api
+        # Safe to expose client-side by design - see app/google_auth.py.
+        # Empty means the Google button just doesn't render (GoogleSignInButton.tsx).
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     ports:
       - "3002:3000"
     restart: unless-stopped
     networks:
       - comicvault
-    volumes:
-      - ./vault/frontend/src:/app/src:z
-    environment:
-      - VITE_API_URL=/api
-      - VITE_PROXY_TARGET=http://backend:8000
-      - VITE_ALLOWED_HOST=comicvaults.com
-      # Safe to expose client-side by design - see app/google_auth.py.
-      # Empty means the Google button just doesn't render (GoogleSignInButton.tsx).
-      - VITE_GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     depends_on:
       - backend
 
