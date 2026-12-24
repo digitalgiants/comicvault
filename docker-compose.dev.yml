@@ -7,7 +7,8 @@ services:
       - "8000:8000"
     volumes: !override
       - ./vault/backend:/app:z
-      - uploads_data:/app/uploads
+      # :z (shared label) so the backend can write the volume under SELinux
+      - uploads_data:/app/uploads:z
     environment:
       - WATCHFILES_FORCE_POLLING=true
       - ENABLE_API_DOCS=1
