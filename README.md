@@ -118,7 +118,7 @@ comicvault/
 
 ## Local development
 
-Each service can run outside Docker too — see `tcg-scraper/README.md` and `comic-scraper/README.md` for their own local-dev instructions (both use `uv`). For `vault/backend`, running via `docker compose` with the bind-mounted source (already configured) and editing locally is the simplest loop — `uvicorn --reload` picks up changes live.
+Each service can run outside Docker too — see `tcg-scraper/README.md` and `comic-scraper/README.md` for their own local-dev instructions (both use `uv`). The `backend` container runs without `--reload`, with its source mounted read-only and its port bound to `127.0.0.1` only, so a compromised backend can't rewrite its own code and the API isn't exposed to the LAN. After a code change on a server, restart it (`docker compose restart backend`). For live reload while developing on your own machine, add the dev override: `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d` (needs Docker Compose v2.24+ for `!override`).
 
 The `frontend` container is a **production build** (static files served by Caddy), not the Vite dev server, so editing `vault/frontend/src` does not change the running site until you rebuild it (`docker compose build frontend && docker compose up -d --no-deps frontend`). The dev server was exploited from the internet once because it was published to the network; do not publish it again. For live-reload while developing, run it on your own machine only: `cd vault/frontend && npm ci && npm run dev` (it proxies `/api` to `http://localhost:8000`, see `vite.config.ts`), and keep that port closed to the network.
 

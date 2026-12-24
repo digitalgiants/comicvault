@@ -1,0 +1,16 @@
+# Local development only - never use on a server that is reachable from the network.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+# Restores live reload for the backend: writable source mount, uvicorn --reload, and the port on all interfaces.
+services:
+  backend:
+    ports: !override
+      - "8000:8000"
+    volumes: !override
+      - ./vault/backend:/app:z
+      - uploads_data:/app/uploads
+    environment:
+      - WATCHFILES_FORCE_POLLING=true
+    command: >
+      sh -c "until pg_isready -h postgres -U comicvault; do sleep 1; done
+      && python migrate.py
+      && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"

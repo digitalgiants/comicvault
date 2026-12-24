@@ -33,13 +33,17 @@ services:
     build:
       context: ./vault/backend
       dockerfile: Dockerfile
+    # Localhost only. The site reaches the backend over the compose network (frontend -> backend:8000), so
+    # nothing needs this on the LAN. It stays on 127.0.0.1 for debugging from the server itself.
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     restart: unless-stopped
     networks:
       - comicvault
     volumes:
-      - ./vault/backend:/app:z
+      # Read-only: code running in this container must not be able to rewrite the app's own source.
+      # Uploads are the only thing the app writes, and they live in their own volume below.
+      - ./vault/backend:/app:ro,z
       - uploads_data:/app/uploads
     environment:
       - DATABASE_URL=postgresql://comicvault:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@postgres:5432/comicvault
@@ -48,18 +52,22 @@ services:
       - KIOSK_PASSWORD=${KIOSK_PASSWORD:-kiosk}
       - JWT_ALGORITHM=HS256
       - JWT_EXPIRE_MINUTES=10080
-      - WATCHFILES_FORCE_POLLING=true
+      - PYTHONDONTWRITEBYTECODE=1
       - CORS_ORIGINS=https://comicvaults.com,http://localhost:3002
       - COMIC_SCRAPER_URL=http://comic-scraper:9095
       - TCG_SCRAPER_URL=http://tcg-scraper:9096
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     depends_on:
       postgres:
         condition: service_healthy
     command: >
       sh -c "until pg_isready -h postgres -U comicvault; do sleep 1; done
       && python migrate.py
-      && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+      && uvicorn app.main:app --host 0.0.0.0 --port 8000"
 
   comic-scraper:
     build:
