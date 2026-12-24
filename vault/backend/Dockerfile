@@ -11,7 +11,14 @@ RUN apt-get update && apt-get install -y \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Run as an ordinary user. In compose the source is bind-mounted read-only and /app/uploads is a volume
+# that must be owned by this uid (see README).
+RUN useradd --system --uid 10001 --user-group --no-create-home app \
+    && mkdir -p /app/uploads \
+    && chown app:app /app/uploads
+
 COPY . .
+USER app
 
 EXPOSE 8000
 

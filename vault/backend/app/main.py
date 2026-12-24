@@ -1,3 +1,5 @@
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -9,7 +11,16 @@ from app.routes import preferences, bug_reports, scan, kiosk, search
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="ComicVault API", version="1.0.0")
+# The interactive docs (/docs, /redoc) and the schema (/openapi.json) hand anyone a full map of the API, so
+# they are off unless ENABLE_API_DOCS=1 (local development only - docker-compose.dev.yml sets it).
+_docs_on = os.getenv("ENABLE_API_DOCS") == "1"
+app = FastAPI(
+    title="ComicVault API",
+    version="1.0.0",
+    docs_url="/docs" if _docs_on else None,
+    redoc_url="/redoc" if _docs_on else None,
+    openapi_url="/openapi.json" if _docs_on else None,
+)
 
 app.add_middleware(
     CORSMiddleware,

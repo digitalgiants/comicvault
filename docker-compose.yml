@@ -57,6 +57,7 @@ services:
       - COMIC_SCRAPER_URL=http://comic-scraper:9095
       - TCG_SCRAPER_URL=http://tcg-scraper:9096
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - COMICVINE_API_KEY=${COMICVINE_API_KEY:-}
     security_opt:
       - no-new-privileges:true
     cap_drop:
