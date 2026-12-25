@@ -40,7 +40,7 @@ export default function ImageCandidateGrid({ candidates, applying, onPick, onRej
               {applying === candidate.image ? (
                 <p className="text-xs text-gray-400">Applying…</p>
               ) : (
-                <img
+                <img loading="lazy"
                   src={resolveImageUrl(candidate.image) ?? undefined}
                   alt=""
                   className="w-full h-full object-cover"
@@ -52,6 +52,9 @@ export default function ImageCandidateGrid({ candidates, applying, onPick, onRej
               <span className="text-xs px-2 py-0.5 rounded-full bg-blue-900/50 text-blue-300">
                 {PROVIDER_LABEL[candidate.provider] ?? candidate.provider}
               </span>
+              {candidate.barcode_match && (
+                <span className="ml-1 text-xs px-2 py-0.5 rounded-full bg-green-900/50 text-green-300">Barcode match</span>
+              )}
               <p className="text-xs text-gray-500 mt-1 truncate">{candidate.series_name}</p>
             </div>
           </button>

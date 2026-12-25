@@ -103,7 +103,7 @@ export default function SeriesSearchAddModal({ initial, onClose, onAdded }: Prop
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-800">
           <div className="flex items-center gap-3">
             {img ? (
-              <img src={resolveImageUrl(img) ?? undefined} alt="" className="w-10 h-14 object-cover rounded" />
+              <img loading="lazy" src={resolveImageUrl(img) ?? undefined} alt="" className="w-10 h-14 object-cover rounded" />
             ) : (
               <div className="w-10 h-14 rounded bg-gray-800 flex items-center justify-center flex-shrink-0">
                 <ImageIcon size={16} className="text-gray-600" />

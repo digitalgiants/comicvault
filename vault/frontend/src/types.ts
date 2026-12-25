@@ -338,6 +338,7 @@ export interface ImageCandidate {
   provider: Provider
   series_name: string
   image: string
+  barcode_match?: boolean
 }
 
 export interface BackfillImageResult {

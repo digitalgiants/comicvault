@@ -103,7 +103,7 @@ export default function AddCardModal({ onClose, onAdded }: Props) {
                       className="w-full flex items-center gap-3 bg-gray-800 hover:bg-gray-700 rounded-lg px-3 py-2 text-left transition"
                     >
                       {card.image_small && (
-                        <img src={card.image_small} alt="" className="w-8 h-11 object-cover rounded border border-gray-700 flex-shrink-0" />
+                        <img loading="lazy" src={card.image_small} alt="" className="w-8 h-11 object-cover rounded border border-gray-700 flex-shrink-0" />
                       )}
                       <div className="flex-1 min-w-0">
                         <p className="text-sm text-white truncate">{card.name}</p>
@@ -120,7 +120,7 @@ export default function AddCardModal({ onClose, onAdded }: Props) {
             <>
               <div className="flex items-center gap-3 mb-6 bg-gray-800/60 rounded-lg px-3 py-2">
                 {selected.image_small && (
-                  <img src={selected.image_small} alt="" className="w-10 h-14 object-cover rounded border border-gray-700" />
+                  <img loading="lazy" src={selected.image_small} alt="" className="w-10 h-14 object-cover rounded border border-gray-700" />
                 )}
                 <div className="flex-1">
                   <p className="font-medium">{selected.name}</p>

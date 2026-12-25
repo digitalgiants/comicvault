@@ -437,7 +437,7 @@ export default function CollectionPage() {
                     className="flex flex-col text-left flex-1"
                   >
                     {g.cover_img ? (
-                      <img
+                      <img loading="lazy"
                         src={resolveImageUrl(g.cover_img) ?? undefined}
                         alt=""
                         className="w-full aspect-[2/3] object-cover"
@@ -510,7 +510,7 @@ export default function CollectionPage() {
                       </div>
                     )}
                     {coverImage(uc) ? (
-                      <img
+                      <img loading="lazy"
                         src={resolveImageUrl(coverImage(uc)) ?? undefined}
                         alt=""
                         className="w-full aspect-[2/3] object-cover"
@@ -613,11 +613,11 @@ export default function CollectionPage() {
                     {imgCol && coverImage(uc) && (
                       <button
                         type="button"
-                        onClick={() => setZoomedImage(resolveImageUrl(coverImage(uc)))}
+                        onClick={() => setZoomedImage(resolveImageUrl(coverImage(uc), 'full'))}
                         title="View larger"
                         className="block"
                       >
-                        <img
+                        <img loading="lazy"
                           src={resolveImageUrl(coverImage(uc)) ?? undefined}
                           alt=""
                           className="w-16 h-24 object-cover rounded border border-gray-700 hover:border-brand-500 transition cursor-zoom-in"

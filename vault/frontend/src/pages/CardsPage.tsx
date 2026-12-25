@@ -336,7 +336,7 @@ export default function CardsPage() {
                   className="bg-gray-900 border border-gray-800 hover:border-brand-500 rounded-xl overflow-hidden flex flex-col text-left transition"
                 >
                   {g.cover_img ? (
-                    <img
+                    <img loading="lazy"
                       src={resolveImageUrl(g.cover_img) ?? undefined}
                       alt=""
                       className="w-full aspect-[2/3] object-cover"
@@ -394,7 +394,7 @@ export default function CardsPage() {
                     className="block w-full"
                   >
                     {cardCoverImage(uc) ? (
-                      <img
+                      <img loading="lazy"
                         src={resolveImageUrl(cardCoverImage(uc)) ?? undefined}
                         alt=""
                         className="w-full aspect-[2/3] object-cover"
@@ -464,7 +464,7 @@ export default function CardsPage() {
                             </span>
                           ) : c.key === 'image_small' ? (
                             cardCoverImage(uc) ? (
-                              <img
+                              <img loading="lazy"
                                 src={resolveImageUrl(cardCoverImage(uc)) ?? undefined}
                                 alt=""
                                 className="w-8 h-11 object-cover rounded border border-gray-700"

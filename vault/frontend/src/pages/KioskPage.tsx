@@ -204,7 +204,7 @@ export default function KioskPage() {
                       {seriesItems.map((item) => (
                         <div key={item.id} className="bg-gray-800 rounded-lg overflow-hidden">
                           {item.img ? (
-                            <img
+                            <img loading="lazy"
                               src={resolveImageUrl(item.img) ?? undefined}
                               alt={`#${item.issue_number ?? '?'}`}
                               className="w-full aspect-[2/3] object-cover"
@@ -277,7 +277,7 @@ export default function KioskPage() {
                       {cardItems.map((item) => (
                         <div key={item.id} className="bg-gray-800 rounded-lg overflow-hidden">
                           {item.img ? (
-                            <img
+                            <img loading="lazy"
                               src={resolveImageUrl(item.img) ?? undefined}
                               alt={`${item.name} #${item.card_number ?? '?'}`}
                               className="w-full aspect-[2/3] object-cover"

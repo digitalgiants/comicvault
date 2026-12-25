@@ -123,7 +123,7 @@ export default function BulkFindImagesModal({ selected, onClose }: Props) {
                   return (
                     <div key={result.comicId} className="flex items-center gap-3 bg-gray-800 rounded-lg px-3 py-2">
                       {result.image && (
-                        <img
+                        <img loading="lazy"
                           src={resolveImageUrl(result.image) ?? undefined}
                           alt=""
                           className="w-8 h-11 object-cover rounded border border-gray-700 flex-shrink-0"

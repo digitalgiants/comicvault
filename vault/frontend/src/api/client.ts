@@ -21,9 +21,15 @@ api.interceptors.response.use(
   }
 )
 
-export function resolveImageUrl(path: string | null): string | null {
+// ComicVine serves several sizes of each cover and we store the "original" link. Swap in a smaller one at
+// display time, so saved links never need rewriting. (Its "medium" is larger than its "large".)
+const COMICVINE_ORIGINAL = /^(https:\/\/comicvine\.gamespot\.com\/a\/uploads\/)original\//
+
+export function resolveImageUrl(path: string | null, size: 'thumb' | 'full' = 'thumb'): string | null {
   if (!path) return null
-  if (/^https?:\/\//.test(path)) return path
+  if (/^https?:\/\//.test(path)) {
+    return path.replace(COMICVINE_ORIGINAL, `$1${size === 'full' ? 'scale_large' : 'scale_small'}/`)
+  }
   const baseURL = api.defaults.baseURL || ''
   return `${baseURL}${path}`
 }

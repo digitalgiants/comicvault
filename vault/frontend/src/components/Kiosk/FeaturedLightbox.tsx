@@ -44,7 +44,7 @@ export default function FeaturedLightbox({ title, items, loading, error, browseA
       className="text-left group"
     >
       {item.img ? (
-        <img
+        <img loading="lazy"
           src={resolveImageUrl(item.img) ?? undefined}
           alt={`${item.series ?? 'Unknown series'} #${item.issue_number ?? '?'}`}
           className="w-full aspect-[2/3] object-cover rounded-lg group-hover:ring-2 group-hover:ring-brand-500 transition"
@@ -138,7 +138,7 @@ export default function FeaturedLightbox({ title, items, loading, error, browseA
 
             <div className="p-6 space-y-3">
               {selected.img && (
-                <img src={resolveImageUrl(selected.img) ?? undefined} alt="" className="w-full max-h-96 object-contain rounded-lg" />
+                <img loading="lazy" src={resolveImageUrl(selected.img, 'full') ?? undefined} alt="" className="w-full max-h-96 object-contain rounded-lg" />
               )}
               <p className="text-gray-400 text-sm">
                 {[selected.publisher, selected.volume ? `Vol. ${selected.volume}` : null]

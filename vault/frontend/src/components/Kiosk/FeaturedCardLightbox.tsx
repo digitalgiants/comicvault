@@ -48,7 +48,7 @@ export default function FeaturedCardLightbox({ title, items, loading, error, bro
       className="text-left group"
     >
       {item.img ? (
-        <img
+        <img loading="lazy"
           src={resolveImageUrl(item.img) ?? undefined}
           alt={`${item.name}${item.card_number ? ` #${item.card_number}` : ''}`}
           className="w-full aspect-[8/11] object-cover rounded-lg group-hover:ring-2 group-hover:ring-brand-500 transition"
@@ -142,7 +142,7 @@ export default function FeaturedCardLightbox({ title, items, loading, error, bro
 
             <div className="p-6 space-y-3">
               {selected.img && (
-                <img src={resolveImageUrl(selected.img) ?? undefined} alt="" className="w-full max-h-96 object-contain rounded-lg" />
+                <img loading="lazy" src={resolveImageUrl(selected.img) ?? undefined} alt="" className="w-full max-h-96 object-contain rounded-lg" />
               )}
               <p className="text-gray-400 text-sm">
                 {[selected.game_name, selected.set_name].filter(Boolean).join(' · ')}

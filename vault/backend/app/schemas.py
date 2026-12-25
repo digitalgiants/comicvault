@@ -355,6 +355,7 @@ class ImageCandidateOut(BaseModel):
     provider: str
     series_name: str
     image: str
+    barcode_match: bool = False
 
 
 class BackfillImageResult(BaseModel):

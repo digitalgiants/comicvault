@@ -1,3 +1,4 @@
+import re
 from concurrent.futures import ThreadPoolExecutor
 
 import httpx
@@ -196,9 +197,36 @@ def _fetch_provider_issues(
     raise HTTPException(status_code=400, detail=f"Unknown provider: {provider}")
 
 
+def _find_barcode_cover(upc: str | None, issue_number: str) -> ImageCandidateOut | None:
+    """The cover Metron has for this exact barcode (via comic-scraper), or None. The add-on digits after the
+    12-digit UPC identify the issue and variant, so this is far more reliable than matching on title. The issue
+    number still has to agree: some long runs share one UPC, so a bare-UPC match can be a different issue."""
+    digits = re.sub(r"\D", "", upc or "")
+    if len(digits) < 12:
+        return None
+    try:
+        resp = httpx.get(
+            f"{settings.comic_scraper_url}/lookup/{digits[:12]}",
+            params={"ean5": digits[12:]} if len(digits) > 12 else None,
+            timeout=TIMEOUT,
+        )
+        if resp.status_code != 200:
+            return None
+        match = resp.json()
+    except (httpx.HTTPError, ValueError):
+        return None  # lookup unavailable - the title search still runs
+    if not match.get("image"):
+        return None
+    if crud.normalize_issue_number(match.get("issue_number")) != crud.normalize_issue_number(issue_number):
+        return None
+    return ImageCandidateOut(
+        provider="metron", series_name=match.get("series_name") or "", image=match["image"], barcode_match=True,
+    )
+
+
 def _find_cover_images(
     db: Session, series_name: str, issue_number: str, publisher: str | None = None, max_series: int = 8,
-    exclude: set[str] | None = None,
+    exclude: set[str] | None = None, upc: str | None = None, stop_at_barcode: bool = False,
 ) -> list[ImageCandidateOut]:
     """Searches Metron + ComicVine (never GCD - it has no images at all) for
     series matching `series_name`, then hunts `issue_number` across the top
@@ -207,7 +235,16 @@ def _find_cover_images(
     single-comic picker and the bulk backfill endpoint below can share it.
     `exclude` (previously-rejected image URLs for this comic, see
     reject_cover_image) is filtered out so a rejected match doesn't keep
-    resurfacing."""
+    resurfacing.
+
+    A barcode match (see _find_barcode_cover) is listed first. `stop_at_barcode` returns it on its own, for
+    callers that only apply the first candidate, to spare the title search's API calls."""
+    barcode = _find_barcode_cover(upc, issue_number)
+    if barcode and exclude and barcode.image in exclude:
+        barcode = None
+    if barcode and stop_at_barcode:
+        return [barcode]
+
     series_results, _ = _search_metron_comicvine(series_name, db)
     if publisher:
         # A name like "Batman" can span multiple imprints/eras with unrelated
@@ -221,8 +258,10 @@ def _find_cover_images(
             key=lambda s: 0 if (s.publisher and s.publisher.strip().lower() == publisher_norm) else 1,
         )
     target = crud.normalize_issue_number(issue_number)
-    candidates: list[ImageCandidateOut] = []
+    candidates: list[ImageCandidateOut] = [barcode] if barcode else []
     seen_images: set[str] = set(exclude) if exclude else set()
+    if barcode:
+        seen_images.add(barcode.image)
 
     top_series = series_results[:max_series]
     if not top_series:
@@ -273,7 +312,7 @@ def get_image_candidates(
         if not comic.issue_number:
             return []
         exclude = crud.get_rejected_cover_images(db, comic_id)
-        return _find_cover_images(db, comic.series, comic.issue_number, publisher=comic.publisher, exclude=exclude)
+        return _find_cover_images(db, comic.series, comic.issue_number, publisher=comic.publisher, exclude=exclude, upc=comic.upc)
 
     if not series or not issue_number:
         raise HTTPException(status_code=400, detail="Provide either comic_id or series and issue_number")
@@ -318,7 +357,10 @@ def backfill_image(
         return BackfillImageResult(status="not_found")
 
     exclude = crud.get_rejected_cover_images(db, comic_id)
-    candidates = _find_cover_images(db, comic.series, comic.issue_number, publisher=comic.publisher, exclude=exclude)
+    candidates = _find_cover_images(
+        db, comic.series, comic.issue_number, publisher=comic.publisher, exclude=exclude,
+        upc=comic.upc, stop_at_barcode=True,
+    )
     if not candidates:
         return BackfillImageResult(status="not_found")
 

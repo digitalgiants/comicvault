@@ -6,6 +6,7 @@ import BatchPanel from '../components/Scan/BatchPanel'
 import ReviewAddModal from '../components/Scan/ReviewAddModal'
 import { lookupBarcode, submitScanBatch } from '../api/scan'
 import type { LookupAttempt, StagedItem } from '../types'
+import { resolveImageUrl } from '../api/client'
 
 const MAX_BATCH_SIZE = 20
 
@@ -165,7 +166,7 @@ export default function ScanPage() {
                   <div className="flex items-center justify-between gap-3 mt-2">
                     <div className="flex items-center gap-3 min-w-0">
                       {a.result.image && (
-                        <img src={a.result.image} alt="" className="w-10 h-14 object-cover rounded flex-shrink-0" />
+                        <img loading="lazy" src={resolveImageUrl(a.result.image) ?? undefined} alt="" className="w-10 h-14 object-cover rounded flex-shrink-0" />
                       )}
                       <div className="min-w-0">
                         <p className="font-medium truncate">

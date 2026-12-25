@@ -293,7 +293,7 @@ export default function EditComicModal({ item, onClose, onSaved, onItemChange, o
           <div className="flex gap-4">
             <div className="flex-shrink-0 flex flex-col items-center gap-1.5">
               {comicImg ? (
-                <img
+                <img loading="lazy"
                   src={resolveImageUrl(comicImg) ?? undefined}
                   alt=""
                   className="w-16 h-24 object-cover rounded-lg border border-gray-700"
@@ -420,7 +420,7 @@ export default function EditComicModal({ item, onClose, onSaved, onItemChange, o
               )}
               {pendingSeriesImg && (
                 <div className="mt-2 flex items-center gap-2 bg-gray-800/60 border border-gray-700 rounded-lg p-2">
-                  <img
+                  <img loading="lazy"
                     src={resolveImageUrl(pendingSeriesImg) ?? undefined}
                     alt=""
                     className="w-8 h-11 object-cover rounded border border-gray-700"
@@ -562,7 +562,7 @@ export default function EditComicModal({ item, onClose, onSaved, onItemChange, o
             <p className="text-xs text-gray-500 uppercase tracking-wider mb-3">Your Photo</p>
             <div className="flex items-center gap-4">
               {personalImg ? (
-                <img
+                <img loading="lazy"
                   src={resolveImageUrl(personalImg) ?? undefined}
                   alt="Your copy"
                   className="w-20 h-28 object-cover rounded-lg border border-gray-700"

@@ -3,6 +3,7 @@ import { X } from 'lucide-react'
 import { addScannedComic } from '../../api/scan'
 import { EDITABLE_FIELDS, visibleEditableFields, lookupResultToComicFields, type LookupResult, type ScanComicFields, type UserComic } from '../../types'
 import { useAuth } from '../../hooks/useAuth'
+import { resolveImageUrl } from '../../api/client'
 
 interface Props {
   result: LookupResult
@@ -101,7 +102,7 @@ export default function ReviewAddModal({ result, upc12, ean, onClose, onAdded }:
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-800">
           <div className="flex items-center gap-3">
             {result.image && (
-              <img src={result.image} alt="" className="w-10 h-14 object-cover rounded" />
+              <img loading="lazy" src={resolveImageUrl(result.image) ?? undefined} alt="" className="w-10 h-14 object-cover rounded" />
             )}
             <div>
               <h2 className="font-semibold text-lg">Add to Collection</h2>

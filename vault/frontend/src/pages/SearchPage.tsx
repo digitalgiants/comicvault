@@ -4,6 +4,7 @@ import { AlertTriangle, ArrowLeft, BookOpen, RotateCcw, Search as SearchIcon, X 
 import { getIssueFields, getSeriesIssues, searchSeries } from '../api/search'
 import { type ExternalIssueSummary, type ExternalSeriesResult, type ScanComicFields } from '../types'
 import SeriesSearchAddModal from '../components/Search/SeriesSearchAddModal'
+import { resolveImageUrl } from '../api/client'
 
 const PROVIDER_LABEL: Record<string, string> = { metron: 'Metron', comicvine: 'ComicVine', gcd: 'GCD' }
 const PROVIDER_BADGE: Record<string, string> = {
@@ -284,7 +285,7 @@ export default function SearchPage() {
 
           <div className="flex items-center gap-3 mb-6">
             {selectedSeries.image && (
-              <img src={selectedSeries.image} alt="" className="w-12 h-16 object-cover rounded" />
+              <img loading="lazy" src={resolveImageUrl(selectedSeries.image) ?? undefined} alt="" className="w-12 h-16 object-cover rounded" />
             )}
             <div>
               <div className="flex items-center gap-2">
@@ -324,7 +325,7 @@ export default function SearchPage() {
                   >
                     <div className="aspect-[2/3] bg-gray-800 flex items-center justify-center">
                       {issue.image ? (
-                        <img src={issue.image} alt="" className="w-full h-full object-cover" />
+                        <img loading="lazy" src={resolveImageUrl(issue.image) ?? undefined} alt="" className="w-full h-full object-cover" />
                       ) : (
                         <BookOpen size={28} className="text-gray-600" />
                       )}
@@ -433,7 +434,7 @@ export default function SearchPage() {
                   >
                     <div className="aspect-[2/3] bg-gray-800 flex items-center justify-center">
                       {issue.image ? (
-                        <img src={issue.image} alt="" className="w-full h-full object-cover" />
+                        <img loading="lazy" src={resolveImageUrl(issue.image) ?? undefined} alt="" className="w-full h-full object-cover" />
                       ) : (
                         <BookOpen size={28} className="text-gray-600" />
                       )}
@@ -466,7 +467,7 @@ export default function SearchPage() {
                   >
                     <div className="aspect-[2/3] bg-gray-800 flex items-center justify-center">
                       {series.image ? (
-                        <img src={series.image} alt="" className="w-full h-full object-cover" />
+                        <img loading="lazy" src={resolveImageUrl(series.image) ?? undefined} alt="" className="w-full h-full object-cover" />
                       ) : (
                         <BookOpen size={28} className="text-gray-600" />
                       )}

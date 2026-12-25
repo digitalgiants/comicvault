@@ -135,7 +135,7 @@ export default function EditTradingCardModal({ item, onClose, onSaved, onDeleted
           <p className="text-xs text-gray-500 uppercase tracking-wider mb-2">Card Info (read-only)</p>
           <div className="flex gap-4">
             {(item.card.master_photo || item.card.image_large || item.card.image_medium || item.card.image_small) && (
-              <img
+              <img loading="lazy"
                 src={resolveImageUrl(item.card.master_photo || item.card.image_large || item.card.image_medium || item.card.image_small) ?? undefined}
                 alt=""
                 className="w-16 h-24 object-cover rounded-lg border border-gray-700 flex-shrink-0"
@@ -197,7 +197,7 @@ export default function EditTradingCardModal({ item, onClose, onSaved, onDeleted
             <p className="text-xs text-gray-500 uppercase tracking-wider mb-3">Your Photo</p>
             <div className="flex items-center gap-4">
               {personalImg ? (
-                <img
+                <img loading="lazy"
                   src={resolveImageUrl(personalImg) ?? undefined}
                   alt="Your copy"
                   className="w-20 h-28 object-cover rounded-lg border border-gray-700"
