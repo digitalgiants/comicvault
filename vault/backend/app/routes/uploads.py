@@ -16,8 +16,10 @@ router = APIRouter(prefix="/uploads", tags=["uploads"])
 MAX_FILE_SIZE = 10 * 1024 * 1024  # 10MB
 
 
+# A plain `def` on purpose: the import does blocking database work, and FastAPI runs plain routes in a
+# worker thread. As `async def` it stalled every other request until the import finished.
 @router.post("/csv", response_model=CSVImportResult)
-async def upload_csv(
+def upload_csv(
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
     gcd_db: Session | None = Depends(get_gcd_db),
@@ -26,7 +28,7 @@ async def upload_csv(
     if not file.filename.endswith(".csv"):
         raise HTTPException(status_code=400, detail="Only CSV files are accepted")
 
-    contents = await file.read()
+    contents = file.file.read()
     if len(contents) > MAX_FILE_SIZE:
         raise HTTPException(status_code=400, detail="File too large (max 10MB)")
 

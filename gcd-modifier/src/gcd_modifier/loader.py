@@ -4,7 +4,7 @@ import logging
 import sqlite3
 from pathlib import Path
 
-from sqlalchemy import URL, Boolean, bindparam, create_engine, update
+from sqlalchemy import URL, Boolean, Engine, bindparam, create_engine, text, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
@@ -14,6 +14,18 @@ from gcd_modifier.filters import resolve
 logger = logging.getLogger(__name__)
 
 UPSERT_BATCH_SIZE = 1000
+
+# The indexes ComicVault's lookups need (vault/backend/app/gcd_lookup.py). Without them every credit, barcode
+# and series lookup scans millions of rows. They're created here rather than on the models because
+# create_all() never adds an index to a table that already exists.
+LOOKUP_INDEXES = (
+    "CREATE INDEX IF NOT EXISTS ix_gcd_story_issue_id ON gcd_story (issue_id)",
+    "CREATE INDEX IF NOT EXISTS ix_gcd_story_credit_story_id ON gcd_story_credit (story_id)",
+    "CREATE INDEX IF NOT EXISTS ix_gcd_issue_series_id ON gcd_issue (series_id)",
+    # varchar_pattern_ops is what lets `barcode LIKE '<upc>%'` use the index.
+    "CREATE INDEX IF NOT EXISTS ix_gcd_issue_barcode ON gcd_issue (barcode varchar_pattern_ops)",
+    "CREATE INDEX IF NOT EXISTS ix_gcd_series_lower_name ON gcd_series (lower(name))",
+)
 
 
 def load_dump(sqlite_path: Path, database_url: URL) -> None:
@@ -40,6 +52,17 @@ def load_dump(sqlite_path: Path, database_url: URL) -> None:
             _upsert(session, model, rows)
             session.commit()
             logger.info("Loaded %d rows into %s", len(rows), model.__tablename__)
+
+    ensure_indexes(engine)
+
+
+def ensure_indexes(engine: Engine) -> None:
+    """Creates any missing lookup index and refreshes the planner's statistics. Safe to run repeatedly."""
+    with engine.begin() as conn:
+        for statement in LOOKUP_INDEXES:
+            conn.execute(text(statement))
+        conn.execute(text("ANALYZE"))
+    logger.info("Lookup indexes are in place")
 
 
 def _sanitize_fk_integrity(rows_by_table: dict[str, list[dict]]) -> None:

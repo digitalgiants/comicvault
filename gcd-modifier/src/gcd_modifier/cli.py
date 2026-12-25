@@ -4,10 +4,11 @@ import logging
 from pathlib import Path
 
 import typer
+from sqlalchemy import create_engine
 
 from gcd_modifier.config import get_settings
 from gcd_modifier.fetcher import extract_dump_zip, fetch_dump
-from gcd_modifier.loader import load_dump
+from gcd_modifier.loader import ensure_indexes, load_dump
 from gcd_modifier.manual import find_latest_dump
 
 app = typer.Typer()
@@ -32,6 +33,13 @@ def load(file: Path = typer.Option(..., "--file", exists=True, help="Path to a G
     _configure_logging()
     settings = get_settings()
     load_dump(file, settings.database_url)
+
+
+@app.command()
+def index() -> None:
+    """Create the lookup indexes on an already-loaded database, without reloading a dump."""
+    _configure_logging()
+    ensure_indexes(create_engine(get_settings().database_url))
 
 
 @app.command()
