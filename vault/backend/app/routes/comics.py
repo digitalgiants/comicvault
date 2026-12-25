@@ -232,7 +232,7 @@ def remove_from_collection(
 
 
 @router.post("/collection/{uc_id}/photo", response_model=UserComicOut)
-async def upload_photo(
+def upload_photo(
     uc_id: int,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
@@ -243,7 +243,7 @@ async def upload_photo(
     if file.content_type not in ALLOWED_PHOTO_TYPES:
         raise HTTPException(status_code=400, detail="Only JPEG, PNG, or WEBP images are accepted")
 
-    contents = await file.read()
+    contents = file.file.read()
     if len(contents) > MAX_PHOTO_SIZE:
         raise HTTPException(status_code=400, detail="Image too large (max 3MB)")
     if len(contents) < MIN_PHOTO_SIZE:

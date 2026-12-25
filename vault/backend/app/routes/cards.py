@@ -147,7 +147,7 @@ def remove_from_card_collection(
 
 
 @router.post("/collection/{uc_id}/photo", response_model=UserTradingCardOut)
-async def upload_card_photo(
+def upload_card_photo(
     uc_id: int,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
@@ -158,7 +158,7 @@ async def upload_card_photo(
     if file.content_type not in ALLOWED_PHOTO_TYPES:
         raise HTTPException(status_code=400, detail="Only JPEG, PNG, or WEBP images are accepted")
 
-    contents = await file.read()
+    contents = file.file.read()
     if len(contents) > MAX_PHOTO_SIZE:
         raise HTTPException(status_code=400, detail="Image too large (max 3MB)")
     if len(contents) < MIN_PHOTO_SIZE:
@@ -221,7 +221,7 @@ def delete_card_sale(
 # uncertainty, never silently add a questionable identification).
 
 @router.post("/scan/identify", response_model=IdentifyScanResponse)
-async def identify_card(
+def identify_card(
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_non_kiosk),
@@ -229,7 +229,7 @@ async def identify_card(
     if file.content_type not in ALLOWED_PHOTO_TYPES:
         raise HTTPException(status_code=400, detail="Only JPEG, PNG, or WEBP images are accepted")
 
-    contents = await file.read()
+    contents = file.file.read()
     if len(contents) > MAX_SCAN_PHOTO_SIZE:
         raise HTTPException(status_code=400, detail="Image too large (max 8MB)")
     if len(contents) < MIN_SCAN_PHOTO_SIZE:
