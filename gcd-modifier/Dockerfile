@@ -6,6 +6,7 @@ COPY pyproject.toml ./
 RUN uv sync --no-dev --no-install-project
 COPY src/ ./src/
 RUN uv sync --no-dev
+RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 && rm -rf /var/lib/apt/lists/*
 RUN uv run playwright install --with-deps chromium
 
 # --- runtime ---
@@ -18,7 +19,7 @@ ENV PATH="/app/.venv/bin:$PATH"
 # browser cache dir copied below - install-deps re-installs just those OS packages
 # here, without re-downloading the browser itself.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends cron \
+    && apt-get install -y --no-install-recommends cron libatomic1 \
     && playwright install-deps chromium \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /root/.cache/ms-playwright /root/.cache/ms-playwright

@@ -52,7 +52,7 @@ uv run gcd-modifier run                       # fetch + load in one shot - curre
 
 ## Docker
 
-Runs as part of the root `comicvault/docker-compose.yml` (service `gcd-modifier`), or standalone via this directory's own `docker-compose.yml` for local iteration against a throwaway Postgres.
+Runs as part of the root `comicvault/docker-compose.yml` (service `gcd-modifier`).
 
 The root compose file bind-mounts this directory's `dumps/` into the container at `/data/dumps` — drop a manually downloaded dump there directly, no need to exec into the container or copy files across the boundary.
 
