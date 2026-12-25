@@ -346,29 +346,8 @@ comicvault/
 ---
 
 ## Environment Setup
-```bash
-# Clone repo
-git clone ...
-cd comicvault
-
-# Create .env files
-cp backend/.env.example backend/.env
-# Edit backend/.env with DATABASE_URL, JWT_SECRET, etc.
-
-# Spin up
-docker-compose up -d
-
-# Create tables
-docker-compose exec backend alembic upgrade head
-
-# Seed admin user (optional)
-docker-compose exec backend python -c "from app.crud import create_user; create_user(...)"
-
-# Access
-# Frontend: http://localhost:3000
-# Backend API: http://localhost:8000
-# API Docs: http://localhost:8000/docs
-```
+See the root `README.md`. In short: copy the root `.env.example` to `.env`, fill it in, and run
+`docker compose up -d --build`. The schema is created and updated by `backend/migrate.py` on every start.
 
 ---
 

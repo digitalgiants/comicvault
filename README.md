@@ -4,20 +4,19 @@ A web app for cataloging and managing a comic book and trading card shop's inven
 
 ## Architecture
 
-Eight services, run together via the root `docker-compose.yml`:
+Seven services, run together via the root `docker-compose.yml`:
 
 | Service | What it does | Port (internal) |
 |---|---|---|
 | `frontend` | React + TypeScript UI | `3002 -> 3000` (published) |
-| `backend` | FastAPI app — the API, database models, and all business logic | `8000` (published) |
-| `postgres` | Shared Postgres server — separate databases for `backend` (`comicvault`), `comic-scraper` (`comic_scraper`), `gcd-modifier` (`gcd`), and `coverbrowser-fetcher` (`coverbrowser`) | internal only |
+| `backend` | FastAPI app — the API, database models, and all business logic | `8000` (localhost only) |
+| `postgres` | Shared Postgres server — separate databases for `backend` (`comicvault`), `comic-scraper` (`comic_scraper`), and `gcd-modifier` (`gcd`) | internal only |
 | `comic-scraper` | Sibling service: UPC/EAN-5 comic issue lookup against the Metron API, used as a fallback by the comics barcode scanner and series search when GCD has no match | `9095`, internal only |
 | `tcg-scraper` | Sibling service: trading card catalog sync against [apitcg.com](https://apitcg.com) and photo identification via a local Ollama vision model | `9096`, internal only |
 | `ollama` | Self-hosted vision-LLM runtime, used by `tcg-scraper` for card photo identification | `11434`, internal only |
 | `gcd-modifier` | Sibling service: loads a manually-downloaded Grand Comics Database dump on a schedule, filters to English-language comics, loads into its own `gcd` database | cron-driven, no port |
-| `coverbrowser-fetcher` | Sibling service: matches GCD's pre-2011 comic series against coverbrowser.com's series index, for a future cover-image source. Matching only so far — no image downloading yet. See `coverbrowser-fetcher/README.md` | one-shot CLI, no port |
 
-`backend` is the only service with a real (writable) database schema — `comic-scraper` and `tcg-scraper` are both external-API proxies (see their own READMEs for why) with their own small caching schemas, and `gcd-modifier`/`coverbrowser-fetcher` are batch writers to their own isolated databases. `backend` reads the `gcd` database directly (read-only) for barcode matching and series/issue search — GCD is tried first everywhere it's used, falling back to Metron (via `comic-scraper`) and ComicVine (called directly) only on a miss. `coverbrowser-fetcher` also reads `gcd` directly (also read-only). Nothing else talks to Postgres directly except `backend`, `comic-scraper`, `gcd-modifier`, and `coverbrowser-fetcher`.
+`backend` is the only service with a real (writable) database schema — `comic-scraper` and `tcg-scraper` are both external-API proxies (see their own READMEs for why) with their own small caching schemas, and `gcd-modifier` is a batch writer to its own isolated database. `backend` reads the `gcd` database directly (read-only) for barcode matching and series/issue search — GCD is tried first everywhere it's used, falling back to Metron (via `comic-scraper`) and ComicVine (called directly) only on a miss. Nothing else talks to Postgres directly except `backend`, `comic-scraper`, and `gcd-modifier`.
 
 ```
 Browser
@@ -40,8 +39,6 @@ backend (FastAPI) ---- postgres (comicvault DB)
 
 you (manual download) --> gcd-modifier/dumps/ --> gcd-modifier (cron, every 2 weeks) --> postgres (gcd DB)
 
-coverbrowser-fetcher --> postgres (gcd DB, read-only)
-                     --> coverbrowser.com           matches pre-2011 GCD series (no image pulling yet)
 ```
 
 ## Features
@@ -77,7 +74,7 @@ docker compose exec ollama ollama pull moondream   # one-time - see tcg-scraper/
 ```
 
 - Frontend: `http://localhost:3002`
-- Backend API docs: `http://localhost:8000/docs`
+- Backend API docs are off by default - see "Local development" below
 
 `backend`'s container command runs `migrate.py` automatically on every start (idempotent — safe to run repeatedly), so the schema is created/updated before `uvicorn` starts. There's no separate migration step to remember.
 
@@ -110,8 +107,7 @@ comicvault/
 ├── comic-scraper/                Sibling service - comics barcode lookup (Metron)
 ├── tcg-scraper/                  Sibling service - card catalog sync + photo ID (apitcg.com, Ollama)
 ├── gcd-modifier/                 Sibling service - Grand Comics Database dump fetch/filter/load, cron-driven
-├── coverbrowser-fetcher/         Sibling service - matches GCD's pre-2011 series to coverbrowser.com, one-shot CLI
-└── postgres-init/                One-time init SQL (creates the comic-scraper, gcd, and coverbrowser DBs on a fresh volume)
+└── postgres-init/                One-time init SQL (creates the comic-scraper and gcd DBs on a fresh volume)
 ```
 
 `vault/backend/app/` follows a flat-file convention deliberately, not a per-feature package layout: `models.py` (all SQLAlchemy models), `schemas.py` (all Pydantic schemas), `crud.py` (comics CRUD) / `crud_cards.py` (cards CRUD, split out only because `crud.py` was already large), and one file per feature under `routes/`.
@@ -129,5 +125,5 @@ The `frontend` container is a **production build** (static files served by Caddy
 - The apitcg.com integration has been verified against a real captured API response (including a couple of real bugs found and fixed that way - see `tcg-scraper/README.md`).
 - The frontend is responsive down to phone width (~375px) and tablet (~768px) - the main nav collapses into a hamburger menu below the `md` breakpoint and is sticky on every page.
 - `gcd-modifier`'s dump fetch is manual, not automated - comics.org's login is behind a Cloudflare Turnstile challenge that blocks headless browsers. Download the dump yourself and drop it in `gcd-modifier/dumps/` (bind-mounted, gitignored); the cron sidecar loads whichever file is newest every 2 weeks. See `gcd-modifier/README.md`.
-- GCD is never a cover-image source, even where it's the primary metadata match — GCD's own data license/distribution doesn't include cover images, and hotlinking comics.org's hosted covers isn't allowed. GCD-matched comics get no image automatically; the Find Image button (Metron/ComicVine) or a manual pick fills it in afterward. `coverbrowser-fetcher` is a first step toward closing this gap for older material - see its own README for exactly what it does and doesn't do yet.
+- GCD is never a cover-image source, even where it's the primary metadata match — GCD's own data license/distribution doesn't include cover images, and hotlinking comics.org's hosted covers isn't allowed. GCD-matched comics get no image automatically; the Find Image button (Metron/ComicVine) or a manual pick fills it in afterward.
 - `comic-scraper`'s batch lookups and the Search page's Find Image endpoint (`/search/image-candidates`) both run their external Metron/ComicVine calls concurrently rather than one at a time - meaningfully faster for a batch scan or a variant-cover search than earlier versions of this app.

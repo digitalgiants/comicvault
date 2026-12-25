@@ -5,11 +5,9 @@ import logging
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import asynccontextmanager
-from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
-from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from comic_scraper.cache import LookupCache
@@ -18,7 +16,6 @@ from comic_scraper.lookup import LookupResult, UpcLookupService
 from comic_scraper.metron.client import MetronClient
 from comic_scraper.metron.exceptions import MetronNotFoundError
 
-STATIC_DIR = Path(__file__).resolve().parent.parent.parent / "static"
 MAX_BATCH_SIZE = 20
 
 logging.basicConfig(
@@ -224,9 +221,3 @@ def lookup_batch(payload: BatchLookupRequest) -> StreamingResponse:
     if len(payload.items) > MAX_BATCH_SIZE:
         raise HTTPException(status_code=400, detail=f"Batch limited to {MAX_BATCH_SIZE} items")
     return StreamingResponse(_batch_event_stream(payload.items), media_type="text/event-stream")
-
-
-# Populated by the Docker build (frontend/dist copied to /app/static). Mounted last so it
-# only catches requests that don't match /health or /lookup above; absent in plain local dev.
-if STATIC_DIR.is_dir():
-    app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
