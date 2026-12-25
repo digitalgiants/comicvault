@@ -27,6 +27,8 @@ from app.schemas import (
 router = APIRouter(prefix="/search", tags=["search"])
 
 TIMEOUT = 15.0
+# comic-scraper waits its turn under Metron's per-minute limit, which can take most of a minute.
+BACKFILL_BARCODE_TIMEOUT = 75.0
 
 
 def _fetch_metron_series(query: str) -> list[ExternalSeriesResult]:
@@ -197,7 +199,7 @@ def _fetch_provider_issues(
     raise HTTPException(status_code=400, detail=f"Unknown provider: {provider}")
 
 
-def _find_barcode_cover(upc: str | None, issue_number: str) -> ImageCandidateOut | None:
+def _find_barcode_cover(upc: str | None, issue_number: str, timeout: float = TIMEOUT) -> ImageCandidateOut | None:
     """The cover Metron has for this exact barcode (via comic-scraper), or None. The add-on digits after the
     12-digit UPC identify the issue and variant, so this is far more reliable than matching on title. The issue
     number still has to agree: some long runs share one UPC, so a bare-UPC match can be a different issue."""
@@ -208,7 +210,7 @@ def _find_barcode_cover(upc: str | None, issue_number: str) -> ImageCandidateOut
         resp = httpx.get(
             f"{settings.comic_scraper_url}/lookup/{digits[:12]}",
             params={"ean5": digits[12:]} if len(digits) > 12 else None,
-            timeout=TIMEOUT,
+            timeout=timeout,
         )
         if resp.status_code != 200:
             return None
@@ -239,7 +241,8 @@ def _find_cover_images(
 
     A barcode match (see _find_barcode_cover) is listed first. `stop_at_barcode` returns it on its own, for
     callers that only apply the first candidate, to spare the title search's API calls."""
-    barcode = _find_barcode_cover(upc, issue_number)
+    # An unattended backfill can wait out the rate limit; someone watching the picker shouldn't have to.
+    barcode = _find_barcode_cover(upc, issue_number, BACKFILL_BARCODE_TIMEOUT if stop_at_barcode else TIMEOUT)
     if barcode and exclude and barcode.image in exclude:
         barcode = None
     if barcode and stop_at_barcode:
